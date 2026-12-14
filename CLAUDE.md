@@ -27,6 +27,9 @@ advanced-local-pickup-for-woocommerce/
 │   ├── wc-local-pickup-admin.php          # Admin settings UI (class WC_Local_Pickup_admin)
 │   ├── wc-local-pickup-installation.php   # DB creation & migration (class WC_Local_Pickup_install)
 │   ├── wclp-wc-admin-notices.php          # Admin notice helpers
+│   ├── class-wclp-checkout-block.php      # Checkout Block loader + script-data payload (class WCLP_Checkout_Block)
+│   ├── checkout-block/
+│   │   └── wclp-blocks-integration.php    # Blocks IntegrationInterface (class WCLP_Blocks_Integration)
 │   ├── customizer/
 │   │   └── customizer-admin.php           # Live preview customizer (class WC_Local_Pickup_Customizer)
 │   ├── emails/
@@ -49,7 +52,9 @@ advanced-local-pickup-for-woocommerce/
 │       └── pickup-instruction.php         # My Account pickup instructions display
 ├── assets/
 │   ├── css/admin.css                      # Admin styles
+│   ├── css/wclp-checkout.css              # Classic checkout pickup-details box (stacked layout overrides)
 │   ├── js/admin.js                        # Admin JS (jQuery, Select2, TipTip)
+│   ├── js/wclp-checkout-block.js          # Checkout Block frontend script (hand-written, no build step)
 │   └── images/                            # Plugin logos/icons
 ├── lang/                                  # Translations (.pot, .po, .mo for 6 locales)
 ├── zorem-tracking/                        # Shared usage-tracking sub-module
@@ -68,6 +73,8 @@ advanced-local-pickup-for-woocommerce/
 | `WC_Local_Pickup_admin` | `include/wc-local-pickup-admin.php` | Admin settings pages |
 | `WC_Local_Pickup_install` | `include/wc-local-pickup-installation.php` | DB table creation & migration |
 | `WC_Local_Pickup_Customizer` | `include/customizer/customizer-admin.php` | Live preview customizer |
+| `WCLP_Checkout_Block` | `include/class-wclp-checkout-block.php` | Checkout Block loader + pickup-details payload |
+| `WCLP_Blocks_Integration` | `include/checkout-block/wclp-blocks-integration.php` | WooCommerce Blocks IntegrationInterface |
 | `WC_Email_Customer_Ready_Pickup_Order` | `include/emails/ready-pickup-order.php` | "Ready for Pickup" email |
 | `WC_Email_Customer_Pickup_Order` | `include/emails/pickup-order.php` | "Picked Up" email |
 | `WC_Trackers` | `zorem-tracking/zorem-tracking.php` | Usage tracking (shared module) |
@@ -123,6 +130,8 @@ These statuses are registered on plugin init. When deactivating, the plugin show
 | `woocommerce_order_status_pickup` | `email_trigger_pickup` | 10 | Fires "Picked Up" email |
 | `wp_ajax_reassign_order_status` | `reassign_order_status` | — | AJAX: bulk reassign custom order statuses |
 | `before_woocommerce_init` | _(closure)_ | — | Declares HPOS compatibility |
+| `woocommerce_blocks_loaded` | `WCLP_Checkout_Block::load_checkout_block_integration` | default | Registers the Checkout Block integration |
+| `woocommerce_review_order_after_shipping` | `add_location_address_detail_checkout` | default | Pickup details row on classic checkout when a pickup method is chosen (not gated on `is_checkout()` — false during wc-ajax) |
 
 ### Filters Added
 
@@ -205,7 +214,8 @@ To work on assets:
 ## Compatibility Notes
 
 - **WooCommerce HPOS:** Declared compatible via `FeaturesUtil::declare_compatibility('custom_order_tables', ...)`.
-- **WooCommerce Blocks checkout:** Not supported in the free version (Pro only).
+- **WooCommerce Blocks checkout:** Basic support. `WCLP_Blocks_Integration` renders the default pickup location details (server-rendered `myaccount/pickup-instruction.php` HTML, shipped via `get_script_data()`) in the `ExperimentalOrderShippingPackages` slot when a pickup method is selected. Both `local_pickup` (classic zone method) and `pickup_location` (block checkout's native pickup) are recognized in all shipping-method gates, so block pickup orders get the Ready for Pickup / Picked Up order actions, statuses, instructions and emails. Location *selection*, appointments, curbside etc. at block checkout remain Pro-only.
+- **Classic checkout parity:** the same pickup details box renders in the review-order table (`woocommerce_review_order_after_shipping` → `add_location_address_detail_checkout()`) when a pickup method is chosen; both paths share `WCLP_Checkout_Block::get_pickup_details_payload()` as the single HTML builder.
 - **WPML:** `wpml-config.xml` is present for string translation compatibility.
 - **PHP:** Requires PHP 7.4+ (follows WooCommerce minimum).
 - **Multisite:** Not explicitly tested for multisite use.
@@ -233,5 +243,5 @@ To work on assets:
 
 ### Do NOT add
 - License/subscription gating — this is a free plugin
-- Gutenberg checkout block support — Pro feature only
+- Checkout Block location selection, appointments, or curbside — Pro features only (free's block integration is a read-only default-location details box)
 - Per-item session or fulfillment dashboard — Pro features only
