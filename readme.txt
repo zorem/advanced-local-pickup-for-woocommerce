@@ -2,11 +2,11 @@
 Contributors: zorem,gaurav1092,eranzorem,virendesai
 Tags: local pickup, click and collect, in-store pickup, ready for pickup, pickup notifications
 Requires at least: 5.5
-Tested up to: 7.1.3
-Stable tag: 1.9.4
+Tested up to: 7.2
+Stable tag: 1.9.6
 Requires PHP: 7.0
 WC requires at least: 5.0
-WC tested up to: 11.2.1
+WC tested up to: 11.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -216,6 +216,19 @@ Two: **Ready for Pickup** and **Picked Up**. Both appear in the WooCommerce orde
 Yes. Pickup instructions can be displayed on the order received page straight after checkout, and optionally in the Processing order email, so customers know where and when to collect before the order is even ready.
 
 == Changelog ==
+
+= 1.9.6 =
+* Fix - Fix PHP Warning: Undefined array key "wc-ready-pickup" on Plugins page (uninstall_notice).
+* Fix - Patchstack vulnerability report — ALP (Advanced Local Pickup).
+* Enhancement – Add WooCommerce Checkout Block (Gutenberg) support to ALP Free.
+* Enhancement – Add Agents OS install banner to ALP plugin settings.
+* Enhancement – Agents OS: audit abilities + add Agents OS tab — ALP (Free + PRO).
+* Improved – Declare Cart & Checkout blocks compatibility + test ALP on blocks checkout (WC 11.3).
+* Dev – Tested with WooCommerce 10.3.2 and WordPress 7.2.
+
+= 1.9.5 =
+* Enhancement – BFCM 2026 — Admin notice + settings page banner (CBR free).
+* Dev – Tested with WooCommerce 10.3.0 and WordPress 7.1.5.
 
 = 1.9.4 =
 * Improved – [Security] ALP Free: check customizer for unauthenticated REST routes (same as AST PRO).
